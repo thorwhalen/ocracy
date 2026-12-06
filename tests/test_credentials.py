@@ -211,15 +211,56 @@ def test_reference_schemes(monkeypatch, tmp_path):
     assert resolve_reference("https://example.com/x") == "https://example.com/x"  # not a scheme
 
 
-def test_keychain_reference_with_the_call_faked():
-    run = _fake_security({("svc", None): "kc1", ("svc", "me"): "kc2"})
-    def keychain(rest):
-        service, _, account = rest.partition("/")
-        return keychain_get(service, account or None, run=run), "the fake keychain"
+def test_keychain_reference_runs_the_real_scheme_with_a_faked_runner(monkeypatch):
+    import subprocess
+    import sys
 
-    schemes = {"keychain": keychain}
-    assert resolve_reference("keychain:svc", schemes=schemes) == "kc1"
-    assert resolve_reference("keychain:svc/me", schemes=schemes) == "kc2"
+    run = _fake_security({("svc", None): "kc1", ("svc", "me"): "kc2"})
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(subprocess, "run", run)
+    assert resolve_reference("keychain:svc") == "kc1"
+    assert resolve_reference("keychain:svc/me") == "kc2"
+    assert run.calls[-1][-5:] == ["-a", "me", "-s", "svc", "-w"]
+    with pytest.raises(MissingCredentialError, match="account 'you'"):
+        resolve_reference("keychain:svc/you")
+
+
+def test_keychain_is_never_asked_off_macos(monkeypatch):
+    import subprocess
+    import sys
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("ran"))
+    assert resolve_reference("keychain:svc", required=False) is None
+
+
+def test_an_empty_keychain_service_is_refused_not_a_wildcard():
+    run = _fake_security({})
+    for ref in ("keychain:", "keychain:/me"):
+        with pytest.raises(ValueError, match="service"):
+            resolve_reference(ref, schemes={"keychain": lambda rest: (
+                keychain_get(rest.partition("/")[0], run=run), "x")})
+    with pytest.raises(ValueError):
+        KeychainStore("", run=run)[""]
+    assert run.calls == []
+
+
+def test_a_near_miss_scheme_is_refused_and_literal_escapes():
+    for ref in ("ENV:HOME", " env:HOME", "File:/x"):
+        with pytest.raises(MissingCredentialError, match="looks like a reference scheme"):
+            resolve_reference(ref)
+    assert resolve_reference("literal:env:not-a-ref") == "env:not-a-ref"
+
+
+def test_an_unreadable_or_binary_file_is_a_clean_miss(tmp_path):
+    binary = tmp_path / "bin"
+    binary.write_bytes(b"\xff\xfe\x00 HUNTER2")
+    assert resolve_reference(f"file:{binary}", required=False) is None
+    assert resolve_reference(f"file:{tmp_path}", required=False) is None  # a directory
+    with pytest.raises(MissingCredentialError) as caught:
+        resolve_reference(f"file:{binary}")
+    assert caught.value.__cause__ is None and caught.value.__context__ is None
+    assert "HUNTER2" not in str(caught.value)
 
 
 def test_missing_reference_raises_naming_where_it_looked(monkeypatch, tmp_path):

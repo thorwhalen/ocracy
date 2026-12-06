@@ -92,6 +92,7 @@ __all__ = [
     "resolve_reference",
     "KeychainStore",
     "keychain_get",
+    "SUBPROCESS_TIMEOUT_S",
     "REFERENCE_SCHEMES",
     "env_var_names",
     "credential_help",
@@ -290,6 +291,9 @@ def resolve_credential(
     return None
 
 
+#: How much of a ``file:`` secret's first line is read (a line longer than this is cut).
+MAX_SECRET_FILE_LINE_BYTES = 64 * 1024
+
 #: Seconds before a helper process (``security``) is abandoned: it never hangs a caller.
 SUBPROCESS_TIMEOUT_S = 15
 
@@ -304,8 +308,10 @@ def keychain_get(
     """A macOS login-Keychain generic password, or ``None`` when there is none.
 
     Runs ``security find-generic-password -s SERVICE [-a ACCOUNT] -w``. ``None`` also
-    when the ``security`` tool is absent (not macOS), fails or times out. ``run`` is
-    the process runner (default ``subprocess.run``; a seam, tests fake it).
+    when the ``security`` tool is absent (anywhere but macOS), fails or times out. An
+    empty ``service`` raises :class:`ValueError`. ``run`` is the process runner
+    (default ``subprocess.run`` on macOS; a seam, tests fake it and so need not be on
+    macOS). A password the tool prints as hex (a binary one) comes back as that hex.
 
     >>> from types import SimpleNamespace as NS
     >>> seen = []
@@ -317,17 +323,28 @@ def keychain_get(
     >>> seen[0][-5:]
     ['-a', 'me', '-s', 'svc', '-w']
     """
-    import subprocess  # lazily: importing the kit starts no process machinery
+    if not service:  # `security -s ""` could match any item: never ask
+        raise ValueError("a Keychain reference needs a service name")
+    if run is None:
+        if sys.platform != "darwin":
+            return None  # no Keychain here; never run whatever `security` is on PATH
+        import subprocess  # lazily: importing the kit starts no process machinery
 
-    run = run or subprocess.run
+        run = subprocess.run
     cmd = ["security", "find-generic-password"]
     if account:
         cmd += ["-a", account]
     cmd += ["-s", service, "-w"]
     try:
         out = run(cmd, capture_output=True, text=True, timeout=timeout)
-    except (OSError, subprocess.SubprocessError):  # no `security`, or it hung
+    except (OSError, ValueError) as error:  # no `security`; a NUL in an argument
+        if isinstance(error, ValueError):
+            raise
         return None
+    except Exception as error:  # a timeout of the real runner
+        if type(error).__name__ == "TimeoutExpired":
+            return None
+        raise
     return (out.stdout.strip() or None) if out.returncode == 0 else None
 
 
@@ -337,8 +354,9 @@ class KeychainStore(Mapping):
     A key named ``NAME`` is the generic password of service ``service_prefix + NAME``
     (and ``account``, if given). ``store[name]`` raises :class:`KeyError` when there is
     no such item, which is what the credential chain treats as "not here". The
-    Keychain cannot be listed without prompting, so iteration is empty (use ``in`` and
-    ``[]``) and the store is falsy.
+    Keychain cannot be listed without prompting, so iteration is empty (use ``in``, ``[]``
+    and ``.get``) and the store is falsy and equal to ``{}``: test it with ``is not None``,
+    never ``if store:``. Each ``in`` or ``[]`` runs one ``security`` call.
 
     >>> from types import SimpleNamespace as NS
     >>> def fake(cmd, **kw):
@@ -376,21 +394,28 @@ class KeychainStore(Mapping):
 
 
 def _env_scheme(name: str):
-    return os.environ.get(name) or None, f"the environment variable {name}"
+    return (os.environ.get(name) or "").strip() or None, (
+        f"the environment variable {name!r}"
+    )
 
 
 def _file_scheme(path: str):
     path = Path(path).expanduser()
-    where = f"the file {path}"
-    if not path.is_file():
-        return None, where
-    lines = path.read_text().splitlines()
-    return (lines[0].strip() or None) if lines else None, where
+    where = f"the file {str(path)!r}"
+    try:
+        with open(path, "rb") as handle:
+            first = handle.readline(MAX_SECRET_FILE_LINE_BYTES)
+        return (first.decode("utf-8").strip() or None), where
+    except (OSError, UnicodeError):  # absent, a directory, unreadable, not text
+        return None, where  # never chain the error: it could carry the file's bytes
 
 
 def _keychain_scheme(rest: str):
     service, _, account = rest.partition("/")
-    return keychain_get(service, account or None), f"the macOS Keychain item {service!r}"
+    where = f"the macOS Keychain item {service!r}"
+    if account:
+        where += f" (account {account!r})"
+    return keychain_get(service, account or None), where
 
 
 #: Reference schemes: ``scheme -> (rest) -> (value or None, where it looked)``.
@@ -414,7 +439,13 @@ def resolve_reference(
     - ``env:NAME``: the environment variable ``NAME``;
     - ``keychain:SERVICE`` or ``keychain:SERVICE/ACCOUNT``: the macOS login Keychain;
     - ``file:PATH``: the first line of a file (``~`` expanded);
-    - anything else, including a string whose prefix is not a known scheme: the literal.
+    - ``literal:VALUE``: ``VALUE`` as it is (for a secret that itself starts like a scheme);
+    - anything else: the literal.
+
+    A reference decides what the process reads (``file:`` any readable file, ``env:`` any
+    variable) and the value then goes wherever the setting feeds it, so resolve references
+    only from settings you trust. A scheme written in the wrong case or after a space
+    (``ENV:X``, `` env:X``) is refused rather than taken as a literal secret.
 
     When the reference names something that is absent, raise ``error(message)``
     (default :class:`MissingCredentialError`), the message saying where it looked, or
@@ -439,8 +470,16 @@ def resolve_reference(
     if not ref:
         value, where = None, "(no reference given)"
     else:
+        known = REFERENCE_SCHEMES if schemes is None else schemes
         scheme, sep, rest = ref.partition(":")
-        resolver = (REFERENCE_SCHEMES if schemes is None else schemes).get(scheme)
+        if sep and scheme == "literal":
+            return rest
+        resolver = known.get(scheme)
+        if sep and resolver is None and scheme.strip().lower() in {*known, "literal"}:
+            raise error(
+                f"{what}: {scheme!r} looks like a reference scheme but is not "
+                f"spelled exactly (known: {', '.join(sorted({*known, 'literal'}))})"
+            )
         if not sep or resolver is None:
             return ref
         value, where = resolver(rest)
