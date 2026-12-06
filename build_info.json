@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-26T14:13:20Z",
+  "built_at": "2026-12-06T01:28:50Z",
   "package": {
     "name": "ocracy",
-    "version": "0.1.23",
+    "version": "0.1.24",
     "display_name": "ocracy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "600412218be1c74d030cd7585eb17f6980b77a9e",
-    "short_commit": "6004122",
+    "commit": "429144d01f769846627dad357a57de46a5cd86a0",
+    "short_commit": "429144d",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ocracy",
-    "commit_url": "https://github.com/thorwhalen/ocracy/commit/600412218be1c74d030cd7585eb17f6980b77a9e",
+    "commit_url": "https://github.com/thorwhalen/ocracy/commit/429144d01f769846627dad357a57de46a5cd86a0",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ocracy",
-    "sha": "600412218be1c74d030cd7585eb17f6980b77a9e",
+    "sha": "429144d01f769846627dad357a57de46a5cd86a0",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45836565312",
-    "run_url": "https://github.com/thorwhalen/ocracy/actions/runs/45836565312",
+    "run_id": "47593183680",
+    "run_url": "https://github.com/thorwhalen/ocracy/actions/runs/47593183680",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,20 +56,18 @@
   },
   "site": {
     "modules_documented": 65,
-    "objects_documented": 260
+    "objects_documented": 267
   },
   "pypi": {
     "checked": true,
     "latest": "0.1.24",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ocracy && cd ocracy\ngit checkout 600412218be1c74d030cd7585eb17f6980b77a9e\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ocracy && cd ocracy\ngit checkout 429144d01f769846627dad357a57de46a5cd86a0\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.1.23) is behind the latest release on PyPI (0.1.24): `pip install ocracy` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

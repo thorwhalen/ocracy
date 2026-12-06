@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=20522496"></script>
+    <script src="../_static/documentation_options.js?v=ebdbb45b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.23" />
+  <meta name="docsearch:version" content="0.1.24" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -461,34 +461,37 @@ The decisions behind its shape are in <code class="docutils literal notranslate"
 <tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.resolve_credential" title="ocracy.kit.resolve_credential"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_credential</span></code></a>([provider, api_key, ...])</p></td>
 <td><p>Resolve a provider's credential through the chain in the module docstring.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.using_credentials" title="ocracy.kit.using_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_credentials</span></code></a>([keys])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.resolve_reference" title="ocracy.kit.resolve_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_reference</span></code></a>(ref, *[, required, what, ...])</p></td>
+<td><p>The value a configuration string names: where a secret lives, or the value itself.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.using_credentials" title="ocracy.kit.using_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_credentials</span></code></a>([keys])</p></td>
 <td><p>Bind provider keys for the <code class="docutils literal notranslate"><span class="pre">with</span></code> block (overlaying any outer binding).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.current_credentials" title="ocracy.kit.current_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">current_credentials</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.current_credentials" title="ocracy.kit.current_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">current_credentials</span></code></a>()</p></td>
 <td><p>The provider keys bound in this context by <a class="reference internal" href="#ocracy.kit.using_credentials" title="ocracy.kit.using_credentials"><code class="xref py py-func docutils literal notranslate"><span class="pre">using_credentials()</span></code></a> (a copy).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.env_var_names" title="ocracy.kit.env_var_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">env_var_names</span></code></a>([provider, env_var, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.env_var_names" title="ocracy.kit.env_var_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">env_var_names</span></code></a>([provider, env_var, ...])</p></td>
 <td><p>The env vars the chain checks: <code class="docutils literal notranslate"><span class="pre">env_var</span></code> first, then the provider's row.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.credential_help" title="ocracy.kit.credential_help"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credential_help</span></code></a>(provider, *[, guidance])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.credential_help" title="ocracy.kit.credential_help"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credential_help</span></code></a>(provider, *[, guidance])</p></td>
 <td><p>A short, link-bearing &quot;how to get a key&quot; line for <code class="docutils literal notranslate"><span class="pre">provider</span></code> (or <code class="docutils literal notranslate"><span class="pre">''</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.credential_lines" title="ocracy.kit.credential_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credential_lines</span></code></a>(env_var, provider, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.credential_lines" title="ocracy.kit.credential_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credential_lines</span></code></a>(env_var, provider, *[, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">VAR</span>&#160; <span class="pre">(get</span> <span class="pre">a</span> <span class="pre">key:</span> <span class="pre">URL)</span></code> lines for an install plan (empty if no var).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.credential_rows" title="ocracy.kit.credential_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credential_rows</span></code></a>(provider_env_vars[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.credential_rows" title="ocracy.kit.credential_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credential_rows</span></code></a>(provider_env_vars[, ...])</p></td>
 <td><p>Declared-credential rows from the kit's tables, one per provider.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.read_declared_credentials" title="ocracy.kit.read_declared_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_declared_credentials</span></code></a>([group])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.read_declared_credentials" title="ocracy.kit.read_declared_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_declared_credentials</span></code></a>([group])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(rows,</span> <span class="pre">problems)</span></code>: every installed package's declared credentials.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.build_requirements" title="ocracy.kit.build_requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_requirements</span></code></a>(backend_id, *, package, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.build_requirements" title="ocracy.kit.build_requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_requirements</span></code></a>(backend_id, *, package, ...)</p></td>
 <td><p>Build <a class="reference internal" href="#ocracy.kit.Requirements" title="ocracy.kit.Requirements"><code class="xref py py-class docutils literal notranslate"><span class="pre">Requirements</span></code></a> for <code class="docutils literal notranslate"><span class="pre">backend_id</span></code> from its recipe and known facts.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.run_install" title="ocracy.kit.run_install"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_install</span></code></a>(req, *, package[, yes, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.run_install" title="ocracy.kit.run_install"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_install</span></code></a>(req, *, package[, yes, ...])</p></td>
 <td><p>Plan (default) or run (<code class="docutils literal notranslate"><span class="pre">yes=True</span></code>) the pip install that <code class="docutils literal notranslate"><span class="pre">req</span></code> describes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.current_platform" title="ocracy.kit.current_platform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">current_platform</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.current_platform" title="ocracy.kit.current_platform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">current_platform</span></code></a>()</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">'darwin'</span></code>, <code class="docutils literal notranslate"><span class="pre">'linux'</span></code>, <code class="docutils literal notranslate"><span class="pre">'windows'</span></code>, or <code class="docutils literal notranslate"><span class="pre">sys.platform</span></code> for anything else.</p></td>
 </tr>
 </tbody>
@@ -500,13 +503,16 @@ The decisions behind its shape are in <code class="docutils literal notranslate"
 <tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.Translation" title="ocracy.kit.Translation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Translation</span></code></a>([kwargs, notes, dropped])</p></td>
 <td><p>What a translator produced: the native kwargs, and every change it made.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.Requirements" title="ocracy.kit.Requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Requirements</span></code></a>(backend_id, implemented, ...[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.KeychainStore" title="ocracy.kit.KeychainStore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KeychainStore</span></code></a>([service_prefix, account, run])</p></td>
+<td><p>A read-only store over the macOS login Keychain, for <code class="docutils literal notranslate"><span class="pre">resolve_credential(store=...)</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.Requirements" title="ocracy.kit.Requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Requirements</span></code></a>(backend_id, implemented, ...[, ...])</p></td>
 <td><p>What a backend needs to run, structured for an agent to act on.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.Catalog" title="ocracy.kit.Catalog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Catalog</span></code></a>([path, records, default_path, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.Catalog" title="ocracy.kit.Catalog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Catalog</span></code></a>([path, records, default_path, ...])</p></td>
 <td><p>A filterable, dict-like collection of <a class="reference internal" href="#ocracy.kit.BackendInfo" title="ocracy.kit.BackendInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">BackendInfo</span></code></a>, keyed by id.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocracy.kit.BackendInfo" title="ocracy.kit.BackendInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BackendInfo</span></code></a>(record, *[, implemented])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.kit.BackendInfo" title="ocracy.kit.BackendInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BackendInfo</span></code></a>(record, *[, implemented])</p></td>
 <td><p>One backend's ledger entry: a read-only record, by key or by attribute.</p></td>
 </tr>
 </tbody>
@@ -699,6 +705,34 @@ use a case-insensitive substring match.</p></li>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ocracy.kit.KeychainStore">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ocracy.kit.</span></span><span class="sig-name descname"><span class="pre">KeychainStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service_prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">account</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ocracy/kit/credentials.html#KeychainStore"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ocracy.kit.KeychainStore" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a></p>
+<p>A read-only store over the macOS login Keychain, for <code class="docutils literal notranslate"><span class="pre">resolve_credential(store=...)</span></code>.</p>
+<p>A key named <code class="docutils literal notranslate"><span class="pre">NAME</span></code> is the generic password of service <code class="docutils literal notranslate"><span class="pre">service_prefix</span> <span class="pre">+</span> <span class="pre">NAME</span></code>
+(and <code class="docutils literal notranslate"><span class="pre">account</span></code>, if given). <code class="docutils literal notranslate"><span class="pre">store[name]</span></code> raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeyError</span></code></a> when there is
+no such item, which is what the credential chain treats as “not here”. The
+Keychain cannot be listed without prompting, so iteration is empty (use <code class="docutils literal notranslate"><span class="pre">in</span></code>, <code class="docutils literal notranslate"><span class="pre">[]</span></code>
+and <code class="docutils literal notranslate"><span class="pre">.get</span></code>) and the store is falsy and equal to <code class="docutils literal notranslate"><span class="pre">{}</span></code>: test it with <code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">not</span> <span class="pre">None</span></code>,
+never <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">store:</span></code>. Each <code class="docutils literal notranslate"><span class="pre">in</span></code> or <code class="docutils literal notranslate"><span class="pre">[]</span></code> runs one <code class="docutils literal notranslate"><span class="pre">security</span></code> call.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span> <span class="k">as</span> <span class="n">NS</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">fake</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">found</span> <span class="o">=</span> <span class="n">cmd</span><span class="p">[</span><span class="n">cmd</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"-s"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"ocracy-OCR_SPACE_API_KEY"</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">NS</span><span class="p">(</span><span class="n">returncode</span><span class="o">=</span><span class="mi">0</span> <span class="k">if</span> <span class="n">found</span> <span class="k">else</span> <span class="mi">44</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="s2">"k-123</span><span class="se">\n</span><span class="s2">"</span> <span class="k">if</span> <span class="n">found</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span> <span class="o">=</span> <span class="n">KeychainStore</span><span class="p">(</span><span class="s2">"ocracy-"</span><span class="p">,</span> <span class="n">run</span><span class="o">=</span><span class="n">fake</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span><span class="p">[</span><span class="s2">"OCR_SPACE_API_KEY"</span><span class="p">]</span>
+<span class="go">'k-123'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"OTHER"</span> <span class="ow">in</span> <span class="n">store</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_credential</span><span class="p">(</span><span class="s2">"ocr"</span><span class="p">,</span> <span class="n">env_var</span><span class="o">=</span><span class="s2">"OCR_SPACE_API_KEY"</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+<span class="go">'k-123'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
 </dd></dl>
 
 <dl class="py exception">
@@ -1002,6 +1036,48 @@ current directory, never overriding) and look again.</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ocracy.kit.resolve_reference">
+<span class="sig-prename descclassname"><span class="pre">ocracy.kit.</span></span><span class="sig-name descname"><span class="pre">resolve_reference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">what</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'secret'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schemes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'ocracy.kit.credentials.MissingCredentialError'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ocracy/kit/credentials.html#resolve_reference"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ocracy.kit.resolve_reference" title="Link to this definition">#</a></dt>
+<dd><p>The value a configuration string names: where a secret lives, or the value itself.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">env:NAME</span></code>: the environment variable <code class="docutils literal notranslate"><span class="pre">NAME</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keychain:SERVICE</span></code> or <code class="docutils literal notranslate"><span class="pre">keychain:SERVICE/ACCOUNT</span></code>: the macOS login Keychain;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">file:PATH</span></code>: the first line of a file (<code class="docutils literal notranslate"><span class="pre">~</span></code> expanded);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">literal:VALUE</span></code>: <code class="docutils literal notranslate"><span class="pre">VALUE</span></code> as it is (for a secret that itself starts like a scheme);</p></li>
+<li><p>anything else: the literal.</p></li>
+</ul>
+<p>A reference decides what the process reads (<code class="docutils literal notranslate"><span class="pre">file:</span></code> any readable file, <code class="docutils literal notranslate"><span class="pre">env:</span></code> any
+variable) and the value then goes wherever the setting feeds it, so resolve references
+only from settings you trust. A scheme written in the wrong case or after a space
+(<code class="docutils literal notranslate"><span class="pre">ENV:X</span></code>, `` env:X``) is refused rather than taken as a literal secret.</p>
+<p>When the reference names something that is absent, raise <code class="docutils literal notranslate"><span class="pre">error(message)</span></code>
+(default <a class="reference internal" href="#ocracy.kit.MissingCredentialError" title="ocracy.kit.MissingCredentialError"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingCredentialError</span></code></a>), the message saying where it looked, or
+return <code class="docutils literal notranslate"><span class="pre">None</span></code> with <code class="docutils literal notranslate"><span class="pre">required=False</span></code>. <code class="docutils literal notranslate"><span class="pre">schemes</span></code> replaces <code class="xref py py-data docutils literal notranslate"><span class="pre">REFERENCE_SCHEMES</span></code>
+(add a scheme, or fake one in a test).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_reference</span><span class="p">(</span><span class="s2">"plain-value"</span><span class="p">)</span>
+<span class="go">'plain-value'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OCRACY_DOCTEST_REF"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"x1"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_reference</span><span class="p">(</span><span class="s2">"env:OCRACY_DOCTEST_REF"</span><span class="p">)</span>
+<span class="go">'x1'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_reference</span><span class="p">(</span><span class="s2">"env:OCRACY_SURELY_UNSET"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_reference</span><span class="p">(</span><span class="s2">"env:OCRACY_SURELY_UNSET"</span><span class="p">,</span> <span class="n">what</span><span class="o">=</span><span class="s2">"ntfy topic"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="w">  </span><span class="c">...</span>
+<span class="gr">ocracy.kit.credentials.MissingCredentialError</span>: <span class="n">ntfy topic: nothing found in the environment variable OCRACY_SURELY_UNSET</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fake</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">REFERENCE_SCHEMES</span><span class="p">,</span> <span class="s2">"keychain"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">rest</span><span class="p">:</span> <span class="p">(</span><span class="s2">"from-kc:"</span> <span class="o">+</span> <span class="n">rest</span><span class="p">,</span> <span class="s2">"fake"</span><span class="p">)}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_reference</span><span class="p">(</span><span class="s2">"keychain:svc/me"</span><span class="p">,</span> <span class="n">schemes</span><span class="o">=</span><span class="n">fake</span><span class="p">)</span>
+<span class="go">'from-kc:svc/me'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ocracy.kit.run_install">
 <span class="sig-prename descclassname"><span class="pre">ocracy.kit.</span></span><span class="sig-name descname"><span class="pre">run_install</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">req</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">package</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">yes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verify_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upgrade</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ocracy/kit/install.html#run_install"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ocracy.kit.run_install" title="Link to this definition">#</a></dt>
 <dd><p>Plan (default) or run (<code class="docutils literal notranslate"><span class="pre">yes=True</span></code>) the pip install that <code class="docutils literal notranslate"><span class="pre">req</span></code> describes.</p>
@@ -1134,6 +1210,7 @@ header can be passed straight through.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.Catalog.to_records"><code class="docutils literal notranslate"><span class="pre">Catalog.to_records()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.KeychainStore"><code class="docutils literal notranslate"><span class="pre">KeychainStore</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.MissingCredentialError"><code class="docutils literal notranslate"><span class="pre">MissingCredentialError</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.MissingCredentialError.provider"><code class="docutils literal notranslate"><span class="pre">MissingCredentialError.provider</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.MissingCredentialError.env_vars"><code class="docutils literal notranslate"><span class="pre">MissingCredentialError.env_vars</span></code></a></li>
@@ -1162,6 +1239,7 @@ header can be passed straight through.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.make_translator"><code class="docutils literal notranslate"><span class="pre">make_translator()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.read_declared_credentials"><code class="docutils literal notranslate"><span class="pre">read_declared_credentials()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.resolve_credential"><code class="docutils literal notranslate"><span class="pre">resolve_credential()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.resolve_reference"><code class="docutils literal notranslate"><span class="pre">resolve_reference()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.run_install"><code class="docutils literal notranslate"><span class="pre">run_install()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ocracy.kit.using_credentials"><code class="docutils literal notranslate"><span class="pre">using_credentials()</span></code></a></li>
 </ul>

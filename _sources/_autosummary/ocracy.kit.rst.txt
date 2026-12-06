@@ -11,6 +11,7 @@ ocracy.kit
       make_translator
       check_range
       resolve_credential
+      resolve_reference
       using_credentials
       current_credentials
       env_var_names
@@ -27,6 +28,7 @@ ocracy.kit
    .. autosummary::
    
       Translation
+      KeychainStore
       Requirements
       Catalog
       BackendInfo

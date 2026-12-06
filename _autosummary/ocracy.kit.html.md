@@ -32,25 +32,27 @@ The decisions behind its shape are in `docs/adr/0001-facade-kit.md`.
 
 ### Functions
 
-| [`make_translator`](#ocracy.kit.make_translator)(param_map, \*[, backend, ...])   | Build `translate(kwargs, *, on_unsupported=None) -> Translation` from a map.                                              |
-|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| [`check_range`](#ocracy.kit.check_range)(name, value, spec)                   | Raise `ValueError` unless `value` fits `spec`'s `min`/`max`/`choices`.                                                    |
-| [`resolve_credential`](#ocracy.kit.resolve_credential)([provider, api_key, ...])     | Resolve a provider's credential through the chain in the module docstring.                                                |
-| [`using_credentials`](#ocracy.kit.using_credentials)([keys])                        | Bind provider keys for the `with` block (overlaying any outer binding).                                                   |
-| [`current_credentials`](#ocracy.kit.current_credentials)()                            | The provider keys bound in this context by [`using_credentials()`](#ocracy.kit.using_credentials) (a copy). |
-| [`env_var_names`](#ocracy.kit.env_var_names)([provider, env_var, ...])          | The env vars the chain checks: `env_var` first, then the provider's row.                                                  |
-| [`credential_help`](#ocracy.kit.credential_help)(provider, \*[, guidance])        | A short, link-bearing "how to get a key" line for `provider` (or `''`).                                                   |
-| [`credential_lines`](#ocracy.kit.credential_lines)(env_var, provider, \*[, ...])   | `export VAR  (get a key: URL)` lines for an install plan (empty if no var).                                               |
-| [`credential_rows`](#ocracy.kit.credential_rows)(provider_env_vars[, ...])        | Declared-credential rows from the kit's tables, one per provider.                                                         |
-| [`read_declared_credentials`](#ocracy.kit.read_declared_credentials)([group])               | `(rows, problems)`: every installed package's declared credentials.                                                       |
-| [`build_requirements`](#ocracy.kit.build_requirements)(backend_id, \*, package, ...) | Build [`Requirements`](#ocracy.kit.Requirements) for `backend_id` from its recipe and known facts.     |
-| [`run_install`](#ocracy.kit.run_install)(req, \*, package[, yes, ...])        | Plan (default) or run (`yes=True`) the pip install that `req` describes.                                                  |
-| [`current_platform`](#ocracy.kit.current_platform)()                               | `'darwin'`, `'linux'`, `'windows'`, or `sys.platform` for anything else.                                                  |
+| [`make_translator`](#ocracy.kit.make_translator)(param_map, \*[, backend, ...])    | Build `translate(kwargs, *, on_unsupported=None) -> Translation` from a map.                                              |
+|----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| [`check_range`](#ocracy.kit.check_range)(name, value, spec)                    | Raise `ValueError` unless `value` fits `spec`'s `min`/`max`/`choices`.                                                    |
+| [`resolve_credential`](#ocracy.kit.resolve_credential)([provider, api_key, ...])      | Resolve a provider's credential through the chain in the module docstring.                                                |
+| [`resolve_reference`](#ocracy.kit.resolve_reference)(ref, \*[, required, what, ...]) | The value a configuration string names: where a secret lives, or the value itself.                                        |
+| [`using_credentials`](#ocracy.kit.using_credentials)([keys])                         | Bind provider keys for the `with` block (overlaying any outer binding).                                                   |
+| [`current_credentials`](#ocracy.kit.current_credentials)()                             | The provider keys bound in this context by [`using_credentials()`](#ocracy.kit.using_credentials) (a copy). |
+| [`env_var_names`](#ocracy.kit.env_var_names)([provider, env_var, ...])           | The env vars the chain checks: `env_var` first, then the provider's row.                                                  |
+| [`credential_help`](#ocracy.kit.credential_help)(provider, \*[, guidance])         | A short, link-bearing "how to get a key" line for `provider` (or `''`).                                                   |
+| [`credential_lines`](#ocracy.kit.credential_lines)(env_var, provider, \*[, ...])    | `export VAR  (get a key: URL)` lines for an install plan (empty if no var).                                               |
+| [`credential_rows`](#ocracy.kit.credential_rows)(provider_env_vars[, ...])         | Declared-credential rows from the kit's tables, one per provider.                                                         |
+| [`read_declared_credentials`](#ocracy.kit.read_declared_credentials)([group])                | `(rows, problems)`: every installed package's declared credentials.                                                       |
+| [`build_requirements`](#ocracy.kit.build_requirements)(backend_id, \*, package, ...)  | Build [`Requirements`](#ocracy.kit.Requirements) for `backend_id` from its recipe and known facts.     |
+| [`run_install`](#ocracy.kit.run_install)(req, \*, package[, yes, ...])         | Plan (default) or run (`yes=True`) the pip install that `req` describes.                                                  |
+| [`current_platform`](#ocracy.kit.current_platform)()                                | `'darwin'`, `'linux'`, `'windows'`, or `sys.platform` for anything else.                                                  |
 
 ### Classes
 
 | [`Translation`](#ocracy.kit.Translation)([kwargs, notes, dropped])             | What a translator produced: the native kwargs, and every change it made.                                         |
 |----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| [`KeychainStore`](#ocracy.kit.KeychainStore)([service_prefix, account, run])     | A read-only store over the macOS login Keychain, for `resolve_credential(store=...)`.                            |
 | [`Requirements`](#ocracy.kit.Requirements)(backend_id, implemented, ...[, ...]) | What a backend needs to run, structured for an agent to act on.                                                  |
 | [`Catalog`](#ocracy.kit.Catalog)([path, records, default_path, ...])       | A filterable, dict-like collection of [`BackendInfo`](#ocracy.kit.BackendInfo), keyed by id. |
 | [`BackendInfo`](#ocracy.kit.BackendInfo)(record, \*[, implemented])            | One backend's ledger entry: a read-only record, by key or by attribute.                                          |
@@ -193,6 +195,33 @@ All records as plain dicts.
 
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### *class* ocracy.kit.KeychainStore(service_prefix='', , account=None, run=None)
+
+Bases: [`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)
+
+A read-only store over the macOS login Keychain, for `resolve_credential(store=...)`.
+
+A key named `NAME` is the generic password of service `service_prefix + NAME`
+(and `account`, if given). `store[name]` raises [`KeyError`](https://docs.python.org/3/builtins/exceptions.html#KeyError) when there is
+no such item, which is what the credential chain treats as “not here”. The
+Keychain cannot be listed without prompting, so iteration is empty (use `in`, `[]`
+and `.get`) and the store is falsy and equal to `{}`: test it with `is not None`,
+never `if store:`. Each `in` or `[]` runs one `security` call.
+
+```pycon
+>>> from types import SimpleNamespace as NS
+>>> def fake(cmd, **kw):
+...     found = cmd[cmd.index("-s") + 1] == "ocracy-OCR_SPACE_API_KEY"
+...     return NS(returncode=0 if found else 44, stdout="k-123\n" if found else "")
+>>> store = KeychainStore("ocracy-", run=fake)
+>>> store["OCR_SPACE_API_KEY"]
+'k-123'
+>>> "OTHER" in store
+False
+>>> resolve_credential("ocr", env_var="OCR_SPACE_API_KEY", store=store)
+'k-123'
+```
 
 ### *exception* ocracy.kit.MissingCredentialError(message='', , provider=None, env_vars=(), get_key_url=None)
 
@@ -412,6 +441,46 @@ Resolve a provider’s credential through the chain in the module docstring.
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 * **Returns:**
   The secret, or `None` when `required=False` and nothing resolved.
+
+### ocracy.kit.resolve_reference(ref, \*, required=True, what='secret', schemes=None, error=<class 'ocracy.kit.credentials.MissingCredentialError'>)
+
+The value a configuration string names: where a secret lives, or the value itself.
+
+- `env:NAME`: the environment variable `NAME`;
+- `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: the macOS login Keychain;
+- `file:PATH`: the first line of a file (`~` expanded);
+- `literal:VALUE`: `VALUE` as it is (for a secret that itself starts like a scheme);
+- anything else: the literal.
+
+A reference decides what the process reads (`file:` any readable file, `env:` any
+variable) and the value then goes wherever the setting feeds it, so resolve references
+only from settings you trust. A scheme written in the wrong case or after a space
+(`ENV:X`, \`\` env:X\`\`) is refused rather than taken as a literal secret.
+
+When the reference names something that is absent, raise `error(message)`
+(default [`MissingCredentialError`](#ocracy.kit.MissingCredentialError)), the message saying where it looked, or
+return `None` with `required=False`. `schemes` replaces `REFERENCE_SCHEMES`
+(add a scheme, or fake one in a test).
+
+```pycon
+>>> resolve_reference("plain-value")
+'plain-value'
+>>> os.environ["OCRACY_DOCTEST_REF"] = "x1"
+>>> resolve_reference("env:OCRACY_DOCTEST_REF")
+'x1'
+>>> resolve_reference("env:OCRACY_SURELY_UNSET", required=False) is None
+True
+>>> resolve_reference("env:OCRACY_SURELY_UNSET", what="ntfy topic")
+Traceback (most recent call last):
+  ...
+ocracy.kit.credentials.MissingCredentialError: ntfy topic: nothing found in the environment variable OCRACY_SURELY_UNSET
+>>> fake = {**REFERENCE_SCHEMES, "keychain": lambda rest: ("from-kc:" + rest, "fake")}
+>>> resolve_reference("keychain:svc/me", schemes=fake)
+'from-kc:svc/me'
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### ocracy.kit.run_install(req, , package, yes=False, verify_code=None, upgrade=False)
 

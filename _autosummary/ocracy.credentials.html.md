@@ -99,7 +99,7 @@ The credentials ocracy reads, as declared-credential rows (exposed under
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### ocracy.credentials.resolve_credential(provider=None, , api_key=None, env_var=None, required=True, prompt_if_missing=False)
+### ocracy.credentials.resolve_credential(provider=None, , api_key=None, env_var=None, required=True, prompt_if_missing=False, store=None)
 
 Resolve a credential for a remote backend.
 
@@ -112,6 +112,8 @@ Resolve a credential for a remote backend.
     nothing resolves; if False, return `None`.
   * **prompt_if_missing** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True and running interactively, prompt the user
     (via `getpass`) as a last resort.
+  * **store** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – A mapping keyed by env-var name, read after the environment, e.g.
+    [`KeychainStore`](ocracy.kit.credentials.html.md#ocracy.kit.credentials.KeychainStore) (macOS Keychain).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 * **Returns:**
