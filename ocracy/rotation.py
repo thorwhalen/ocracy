@@ -28,8 +28,16 @@ SUPPORTED_ROTATIONS: Tuple[int, ...] = (0, 90, 180, 270)
 DEFAULT_MERGE_IOU: float = 0.5
 
 
-def _normalize_rotations(rotations: Sequence[int]) -> Tuple[int, ...]:
-    """Validate ``rotations`` and return them as unique ints mod 360, in order."""
+def normalize_rotations(rotations) -> Tuple[int, ...]:
+    """Validate ``rotations`` (an angle or a sequence) as unique ints mod 360, in order.
+
+    >>> normalize_rotations((0, 360, 90))
+    (0, 90)
+    >>> normalize_rotations(270)
+    (270,)
+    """
+    if isinstance(rotations, int):
+        rotations = (rotations,)
     out: list = []
     for angle in rotations:
         if angle % 90 != 0:
@@ -100,6 +108,11 @@ def iou(a: BBox, b: BBox) -> float:
     return inter / union if union > 0 else 0.0
 
 
+def _rank(block: TextBlock) -> float:
+    """Confidence for comparing duplicates; a missing one loses to any present one."""
+    return -1.0 if block.confidence is None else block.confidence
+
+
 def merge_duplicates(
     blocks: Sequence[TextBlock], *, merge_iou: float = DEFAULT_MERGE_IOU
 ) -> list:
@@ -107,8 +120,12 @@ def merge_duplicates(
 
     Of two overlapping blocks the more confident one wins (a missing
     confidence loses to a present one; ties keep the earlier block). Blocks
-    without a box are always kept.
+    without a box are always kept. Matching is greedy (against the first kept block
+    that overlaps enough) and by IoU, so a line split differently at two rotations
+    is not recognised as one detection. ``merge_iou`` must be in ``(0, 1]``.
     """
+    if not 0 < merge_iou <= 1:
+        raise ValueError(f"merge_iou must be in (0, 1], got {merge_iou!r}")
     kept: list = []
     for block in blocks:
         if block.bbox is None:
@@ -120,7 +137,7 @@ def merge_duplicates(
                 and other.level == block.level
                 and iou(other.bbox, block.bbox) >= merge_iou
             ):
-                if (block.confidence or -1.0) > (other.confidence or -1.0):
+                if _rank(block) > _rank(other):
                     kept[i] = block
                 break
         else:
@@ -149,25 +166,41 @@ def read_rotated(
 
     Returns:
         An :class:`OcrResult` whose block boxes are in the original image's
-        pixels. Each block's ``meta["rotation"]`` is the angle it was read at;
-        ``meta["rotations"]`` lists the angles run and ``raw`` maps each angle
-        to that run's raw output.
+        pixels (after applying the image's EXIF orientation). Each block's
+        ``meta["rotation"]`` is the angle it was read at. ``text`` is the
+        surviving blocks' text joined by newlines (plus the text of any run
+        whose backend reports no blocks); a run's own text layout and meta are
+        under ``meta["runs"][angle]``, and ``raw`` maps each angle to its raw
+        output. Rotations that reduce to ``(0,)`` return the backend's result
+        as it came.
     """
-    angles = _normalize_rotations(rotations)
+    angles = normalize_rotations(rotations)
+    if merge_iou is not None and not 0 < merge_iou <= 1:
+        raise ValueError(f"merge_iou must be in (0, 1] or None, got {merge_iou!r}")
+    if angles == (0,):
+        return read(image, **kwargs)
+    from PIL import ImageOps
+
     from ocracy.util import to_pil
 
-    original = to_pil(image)
+    # One upright frame for every run (a phone photo's EXIF orientation applied),
+    # so the boxes of all runs, and the width/height used to map them, agree.
+    original = ImageOps.exif_transpose(to_pil(image))
     width, height = original.size
 
     blocks: list = []
+    runs: dict = {}
     raws: dict = {}
     backend = ""
+    loose_text: list = []  # text of runs whose backend reported no blocks
     for angle in angles:
-        # Rotate every angle but 0 (keep the caller's input untouched at 0).
-        source = image if angle == 0 else original.rotate(angle, expand=True)
+        source = original if angle == 0 else original.rotate(angle, expand=True)
         result = read(source, **kwargs)
         backend = backend or result.backend
         raws[angle] = result.raw
+        runs[angle] = {"text": result.text, "meta": result.meta}
+        if not result.blocks and result.text.strip():
+            loose_text.append(result.text)
         for block in result.blocks:
             meta = {**block.meta, "rotation": angle}
             bbox = block.bbox
@@ -177,6 +210,12 @@ def read_rotated(
 
     if merge_iou is not None:
         blocks = merge_duplicates(blocks, merge_iou=merge_iou)
+    text = "\n".join([*(b.text for b in blocks), *loose_text])
     return OcrResult.from_blocks(
-        blocks, backend=backend, raw=raws, rotations=list(angles)
+        blocks,
+        backend=backend,
+        raw=raws,
+        text=text,
+        rotations=list(angles),
+        runs=runs,
     )

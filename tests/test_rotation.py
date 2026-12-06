@@ -37,7 +37,7 @@ def test_every_rotation_maps_the_box_back_to_the_original(angle):
     res = read_rotated(_fake_read, _marked_image(), rotations=(angle,))
     (block,) = res.blocks
     assert block.bbox.as_tuple == MARK
-    assert block.meta["rotation"] == angle
+    assert block.meta.get("rotation", 0) == angle
 
 
 def test_90_and_270_see_the_rotated_frame_but_map_back():
@@ -115,3 +115,55 @@ def test_facade_default_is_unchanged_and_rotations_goes_through(monkeypatch):
     res = ocracy.ocr(img, backend="fake", rotations=(0, 90, 270), languages=["en"])
     assert len(calls) == 3 and all(kw == {"languages": ["en"]} for _, kw in calls)
     assert [b.bbox.as_tuple for b in res.blocks] == [MARK]
+
+
+def test_text_only_backend_keeps_its_text_and_meta():
+    def text_only(image, **kw):
+        return OcrResult.from_text("hello", backend="vlm", markdown="# hi")
+
+    res = read_rotated(text_only, _marked_image(), rotations=(0, 90))
+    assert res.text == "hello\nhello"
+    assert res.meta["runs"][0]["meta"] == {"markdown": "# hi"}
+    assert res.meta["runs"][90]["text"] == "hello"
+
+
+def test_single_effective_rotation_returns_the_result_untouched():
+    sentinel = OcrResult.from_text("laid\nout", backend="x")
+    for rot in ((0, 0), [360], 0, (0,)):
+        assert read_rotated(lambda im, **k: sentinel, _marked_image(), rotations=rot) is sentinel
+
+
+def test_bare_int_rotation_is_accepted():
+    res = read_rotated(_fake_read, _marked_image(), rotations=90)
+    assert res.blocks[0].bbox.as_tuple == MARK
+
+
+def test_merge_iou_must_be_in_unit_interval():
+    for bad in (0, -0.1, 1.5):
+        with pytest.raises(ValueError, match="merge_iou"):
+            read_rotated(_fake_read, _marked_image(), rotations=(0, 90), merge_iou=bad)
+        with pytest.raises(ValueError, match="merge_iou"):
+            merge_duplicates([], merge_iou=bad)
+
+
+def test_zero_confidence_is_not_treated_as_missing():
+    zero = TextBlock("a", BBox(0, 0, 10, 10), 0.0, "word")
+    none = TextBlock("a", BBox(0, 0, 10, 10), None, "word")
+    assert merge_duplicates([none, zero]) == [zero]
+    assert merge_duplicates([zero, none]) == [zero]
+
+
+def test_exif_orientation_is_applied_once_for_every_run():
+    img = _marked_image()
+    exif = img.getexif()
+    exif[0x0112] = 6  # stored sideways: displays rotated 90 degrees clockwise
+    sideways = img.copy()
+    sideways.info["exif"] = exif.tobytes()
+    seen = []
+
+    def spy(image, **kw):
+        seen.append(image.size)
+        return _fake_read(image)
+
+    read_rotated(spy, sideways, rotations=(0, 90))
+    assert seen == [(H, W), (W, H)]  # upright frame is H x W; the 90 copy swaps it

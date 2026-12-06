@@ -272,8 +272,7 @@ def ocr(
 
     backend = backend or get_default_backend()
     read = services[backend].read
-    if rotations is None or tuple(rotations) == (0,):
-        kwargs.pop("merge_iou", None)
+    if rotations is None:
         return read(image, **kwargs)
     from ocracy.rotation import read_rotated
 
