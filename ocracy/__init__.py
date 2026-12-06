@@ -248,13 +248,20 @@ class _Root(_types.ModuleType):
 _sys.modules[__name__].__class__ = _Root
 
 
-def ocr(image: "ImageInput", *, backend: str = None, **kwargs) -> "OcrResult":
+def ocr(
+    image: "ImageInput", *, backend: str = None, rotations=None, **kwargs
+) -> "OcrResult":
     """Read text from an image with any backend, returning a normalized result.
 
     Args:
         image: A path, ``http(s)`` URL, ``bytes``, PIL image, or numpy array.
         backend: Backend id (see :func:`list_backends`). Defaults to the first
             *installed* implemented backend (see :func:`get_default_backend`).
+        rotations: Optional CCW angles (multiples of 90, e.g. ``(0, 90, 270)``)
+            to read at; works for any backend. Boxes come back in the original
+            image's pixels and duplicates across rotations are merged by box
+            overlap (see :func:`ocracy.rotation.read_rotated`; ``merge_iou=``
+            sets the overlap threshold). ``None`` or ``(0,)`` reads once.
         **kwargs: Normalized, backend-translated options (e.g. ``languages``).
             Unknown options for the chosen backend are warned about and dropped.
 
@@ -264,11 +271,17 @@ def ocr(image: "ImageInput", *, backend: str = None, **kwargs) -> "OcrResult":
     from ocracy import get_default_backend, services
 
     backend = backend or get_default_backend()
-    return services[backend].read(image, **kwargs)
+    read = services[backend].read
+    if rotations is None or tuple(rotations) == (0,):
+        kwargs.pop("merge_iou", None)
+        return read(image, **kwargs)
+    from ocracy.rotation import read_rotated
+
+    return read_rotated(read, image, rotations=rotations, **kwargs)
 
 
 def read_text(image: "ImageInput", *, backend: str = None, **kwargs) -> str:
-    """Like :func:`ocr` but returns just the recognized text string."""
+    """Like :func:`ocr` (same options, incl. ``rotations=``) but returns just the text."""
     return ocr(image, backend=backend, **kwargs).text
 
 

@@ -101,6 +101,16 @@ if not result.words:
     raise ValueError(f"{chosen} does not report word-level boxes")
 ```
 
+### Sideways text: `rotations=`
+
+Engines that only read upright text miss book spines, side labels and rotated scans. Ask for more rotations (counter-clockwise, multiples of 90) and get one result, with every box in the *original* image's pixels and duplicates across rotations merged by box overlap (`merge_iou=`, default 0.5):
+
+<!-- wads-docs: skip - needs your own spines.png -->
+```python
+r = ocracy.ocr("spines.png", backend="rapidocr", rotations=(0, 90, 270))
+r.blocks[0].meta["rotation"]  # the angle that block was read at
+```
+
 ### Getting a backend running
 
 Some backends need more than `pip install` (Tesseract's *system* binary, Paddle's
