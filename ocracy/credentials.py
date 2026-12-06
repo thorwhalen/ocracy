@@ -17,7 +17,7 @@ or list).
 
 from __future__ import annotations
 
-from typing import Optional, Sequence, Union
+from typing import Mapping, Optional, Sequence, Union
 
 from ocracy.kit import credentials as _kit
 from ocracy.kit.credentials import (
@@ -152,6 +152,7 @@ def resolve_credential(
     env_var: Optional[Union[str, Sequence[str]]] = None,
     required: bool = True,
     prompt_if_missing: bool = False,
+    store: Optional[Mapping[str, str]] = None,
 ) -> Optional[str]:
     """Resolve a credential for a remote backend.
 
@@ -164,6 +165,8 @@ def resolve_credential(
             nothing resolves; if False, return ``None``.
         prompt_if_missing: If True and running interactively, prompt the user
             (via ``getpass``) as a last resort.
+        store: A mapping keyed by env-var name, read after the environment, e.g.
+            :class:`~ocracy.kit.credentials.KeychainStore` (macOS Keychain).
 
     Returns:
         The resolved secret, or ``None`` when ``required=False`` and nothing was
@@ -178,4 +181,5 @@ def resolve_credential(
         dotenv=True,
         prompt_if_missing=prompt_if_missing,
         required=required,
+        store=store,
     )

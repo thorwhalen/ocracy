@@ -77,6 +77,7 @@ import contextlib
 import os
 import sys
 from collections.abc import MutableMapping
+from pathlib import Path
 from contextvars import ContextVar
 from typing import Callable, Iterator, Mapping, Optional, Sequence, Union
 
@@ -88,6 +89,10 @@ __all__ = [
     "read_declared_credentials",
     "MissingCredentialError",
     "resolve_credential",
+    "resolve_reference",
+    "KeychainStore",
+    "keychain_get",
+    "REFERENCE_SCHEMES",
     "env_var_names",
     "credential_help",
     "credential_lines",
@@ -283,6 +288,165 @@ def resolve_credential(
             exc.get_key_url = ((guidance or {}).get(provider) or {}).get("get_key_url")
         raise exc
     return None
+
+
+#: Seconds before a helper process (``security``) is abandoned: it never hangs a caller.
+SUBPROCESS_TIMEOUT_S = 15
+
+
+def keychain_get(
+    service: str,
+    account: Optional[str] = None,
+    *,
+    run: Optional[Callable] = None,
+    timeout: float = SUBPROCESS_TIMEOUT_S,
+) -> Optional[str]:
+    """A macOS login-Keychain generic password, or ``None`` when there is none.
+
+    Runs ``security find-generic-password -s SERVICE [-a ACCOUNT] -w``. ``None`` also
+    when the ``security`` tool is absent (not macOS), fails or times out. ``run`` is
+    the process runner (default ``subprocess.run``; a seam, tests fake it).
+
+    >>> from types import SimpleNamespace as NS
+    >>> seen = []
+    >>> def fake(cmd, **kw):
+    ...     seen.append(cmd)
+    ...     return NS(returncode=0, stdout="s3cret\\n")
+    >>> keychain_get("svc", "me", run=fake)
+    's3cret'
+    >>> seen[0][-5:]
+    ['-a', 'me', '-s', 'svc', '-w']
+    """
+    import subprocess  # lazily: importing the kit starts no process machinery
+
+    run = run or subprocess.run
+    cmd = ["security", "find-generic-password"]
+    if account:
+        cmd += ["-a", account]
+    cmd += ["-s", service, "-w"]
+    try:
+        out = run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):  # no `security`, or it hung
+        return None
+    return (out.stdout.strip() or None) if out.returncode == 0 else None
+
+
+class KeychainStore(Mapping):
+    """A read-only store over the macOS login Keychain, for ``resolve_credential(store=...)``.
+
+    A key named ``NAME`` is the generic password of service ``service_prefix + NAME``
+    (and ``account``, if given). ``store[name]`` raises :class:`KeyError` when there is
+    no such item, which is what the credential chain treats as "not here". The
+    Keychain cannot be listed without prompting, so iteration is empty (use ``in`` and
+    ``[]``) and the store is falsy.
+
+    >>> from types import SimpleNamespace as NS
+    >>> def fake(cmd, **kw):
+    ...     found = cmd[cmd.index("-s") + 1] == "ocracy-OCR_SPACE_API_KEY"
+    ...     return NS(returncode=0 if found else 44, stdout="k-123\\n" if found else "")
+    >>> store = KeychainStore("ocracy-", run=fake)
+    >>> store["OCR_SPACE_API_KEY"]
+    'k-123'
+    >>> "OTHER" in store
+    False
+    >>> resolve_credential("ocr", env_var="OCR_SPACE_API_KEY", store=store)
+    'k-123'
+    """
+
+    def __init__(
+        self,
+        service_prefix: str = "",
+        *,
+        account: Optional[str] = None,
+        run: Optional[Callable] = None,
+    ) -> None:
+        self.service_prefix, self.account, self._run = service_prefix, account, run
+
+    def __getitem__(self, name: str) -> str:
+        value = keychain_get(self.service_prefix + name, self.account, run=self._run)
+        if value is None:
+            raise KeyError(name)
+        return value
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self) -> int:
+        return 0
+
+
+def _env_scheme(name: str):
+    return os.environ.get(name) or None, f"the environment variable {name}"
+
+
+def _file_scheme(path: str):
+    path = Path(path).expanduser()
+    where = f"the file {path}"
+    if not path.is_file():
+        return None, where
+    lines = path.read_text().splitlines()
+    return (lines[0].strip() or None) if lines else None, where
+
+
+def _keychain_scheme(rest: str):
+    service, _, account = rest.partition("/")
+    return keychain_get(service, account or None), f"the macOS Keychain item {service!r}"
+
+
+#: Reference schemes: ``scheme -> (rest) -> (value or None, where it looked)``.
+REFERENCE_SCHEMES: Mapping[str, Callable] = {
+    "env": _env_scheme,
+    "keychain": _keychain_scheme,
+    "file": _file_scheme,
+}
+
+
+def resolve_reference(
+    ref: Optional[str],
+    *,
+    required: bool = True,
+    what: str = "secret",
+    schemes: Optional[Mapping[str, Callable]] = None,
+    error: Callable[[str], BaseException] = MissingCredentialError,
+) -> Optional[str]:
+    """The value a configuration string names: where a secret lives, or the value itself.
+
+    - ``env:NAME``: the environment variable ``NAME``;
+    - ``keychain:SERVICE`` or ``keychain:SERVICE/ACCOUNT``: the macOS login Keychain;
+    - ``file:PATH``: the first line of a file (``~`` expanded);
+    - anything else, including a string whose prefix is not a known scheme: the literal.
+
+    When the reference names something that is absent, raise ``error(message)``
+    (default :class:`MissingCredentialError`), the message saying where it looked, or
+    return ``None`` with ``required=False``. ``schemes`` replaces :data:`REFERENCE_SCHEMES`
+    (add a scheme, or fake one in a test).
+
+    >>> resolve_reference("plain-value")
+    'plain-value'
+    >>> os.environ["OCRACY_DOCTEST_REF"] = "x1"
+    >>> resolve_reference("env:OCRACY_DOCTEST_REF")
+    'x1'
+    >>> resolve_reference("env:OCRACY_SURELY_UNSET", required=False) is None
+    True
+    >>> resolve_reference("env:OCRACY_SURELY_UNSET", what="ntfy topic")
+    Traceback (most recent call last):
+      ...
+    ocracy.kit.credentials.MissingCredentialError: ntfy topic: nothing found in the environment variable OCRACY_SURELY_UNSET
+    >>> fake = {**REFERENCE_SCHEMES, "keychain": lambda rest: ("from-kc:" + rest, "fake")}
+    >>> resolve_reference("keychain:svc/me", schemes=fake)
+    'from-kc:svc/me'
+    """
+    if not ref:
+        value, where = None, "(no reference given)"
+    else:
+        scheme, sep, rest = ref.partition(":")
+        resolver = (REFERENCE_SCHEMES if schemes is None else schemes).get(scheme)
+        if not sep or resolver is None:
+            return ref
+        value, where = resolver(rest)
+    if value is None and required:
+        raise error(f"{what}: nothing found in {where}")
+    return value
 
 
 def _first_env(names: list) -> Optional[str]:

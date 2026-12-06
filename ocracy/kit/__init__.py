@@ -35,8 +35,10 @@ from ocracy.kit.credentials import (
     credential_help,
     credential_lines,
     current_credentials,
+    KeychainStore,
     env_var_names,
     resolve_credential,
+    resolve_reference,
     using_credentials,
 )
 from ocracy.kit.install import (
@@ -65,6 +67,8 @@ __all__ = [
     "check_range",
     # credentials
     "resolve_credential",
+    "resolve_reference",
+    "KeychainStore",
     "using_credentials",
     "current_credentials",
     "env_var_names",

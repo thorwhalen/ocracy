@@ -175,3 +175,91 @@ def test_also_requires_accepts_a_tuple_and_dedupes():
 
     row = {"provider": "p", "env_vars": "A", "also_requires": ("B", "B", "C")}
     assert normalize_credential_row(row)["also_requires"] == ["B", "C"]
+
+
+# --- references and the Keychain store (thorwhalen/ocracy#36) ---------------------
+
+from types import SimpleNamespace as _NS
+
+from ocracy.kit import KeychainStore, resolve_reference
+from ocracy.kit.credentials import keychain_get
+
+
+def _fake_security(items):
+    """A fake ``security`` runner: ``items`` maps (service, account) -> secret."""
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        service = cmd[cmd.index("-s") + 1]
+        account = cmd[cmd.index("-a") + 1] if "-a" in cmd else None
+        if (service, account) in items:
+            return _NS(returncode=0, stdout=items[(service, account)] + "\n")
+        return _NS(returncode=44, stdout="")
+
+    run.calls = calls
+    return run
+
+
+def test_reference_schemes(monkeypatch, tmp_path):
+    monkeypatch.setenv("REF_TEST_VAR", "from-env")
+    secret = tmp_path / "token"
+    secret.write_text("from-file\nsecond line ignored\n")
+    assert resolve_reference("env:REF_TEST_VAR") == "from-env"
+    assert resolve_reference(f"file:{secret}") == "from-file"
+    assert resolve_reference("a-literal") == "a-literal"
+    assert resolve_reference("https://example.com/x") == "https://example.com/x"  # not a scheme
+
+
+def test_keychain_reference_with_the_call_faked():
+    run = _fake_security({("svc", None): "kc1", ("svc", "me"): "kc2"})
+    def keychain(rest):
+        service, _, account = rest.partition("/")
+        return keychain_get(service, account or None, run=run), "the fake keychain"
+
+    schemes = {"keychain": keychain}
+    assert resolve_reference("keychain:svc", schemes=schemes) == "kc1"
+    assert resolve_reference("keychain:svc/me", schemes=schemes) == "kc2"
+
+
+def test_missing_reference_raises_naming_where_it_looked(monkeypatch, tmp_path):
+    monkeypatch.delenv("REF_TEST_ABSENT", raising=False)
+    with pytest.raises(MissingCredentialError, match="REF_TEST_ABSENT"):
+        resolve_reference("env:REF_TEST_ABSENT", what="topic")
+    with pytest.raises(MissingCredentialError, match="nothing.json"):
+        resolve_reference(f"file:{tmp_path}/nothing.json")
+    (tmp_path / "empty").write_text("")
+    assert resolve_reference(f"file:{tmp_path}/empty", required=False) is None
+    assert resolve_reference("", required=False) is None
+    assert resolve_reference(None, required=False) is None
+    with pytest.raises(MissingCredentialError, match="no reference"):
+        resolve_reference(None)
+
+
+def test_custom_error_type():
+    with pytest.raises(KeyError):
+        resolve_reference("env:REF_TEST_ABSENT", error=KeyError)
+
+
+def test_keychain_get_degrades_to_none():
+    def no_security(cmd, **kw):
+        raise FileNotFoundError("security")
+
+    assert keychain_get("svc", run=no_security) is None
+    assert keychain_get("svc", run=_fake_security({})) is None
+
+
+def test_keychain_store_finds_a_key_stored_under_the_env_var_name(monkeypatch):
+    monkeypatch.delenv("OCR_SPACE_API_KEY", raising=False)
+    run = _fake_security({("ocracy-OCR_SPACE_API_KEY", None): "kc-key"})
+    store = KeychainStore("ocracy-", run=run)
+    assert resolve_credential("ocr-space", store=store) == "kc-key"
+    assert "OCR_SPACE_API_KEY" in store and "NOPE" not in store
+    with pytest.raises(KeyError):
+        store["NOPE"]
+
+
+def test_keychain_store_with_an_account():
+    run = _fake_security({("svc-K", "me"): "v"})
+    assert KeychainStore("svc-", account="me", run=run)["K"] == "v"
+    assert KeychainStore("svc-", run=run).get("K") is None
