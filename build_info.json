@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T01:28:50Z",
+  "built_at": "2026-12-06T18:14:04Z",
   "package": {
     "name": "ocracy",
-    "version": "0.1.24",
+    "version": "0.1.25",
     "display_name": "ocracy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "429144d01f769846627dad357a57de46a5cd86a0",
-    "short_commit": "429144d",
+    "commit": "944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc",
+    "short_commit": "944a3c8",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ocracy",
-    "commit_url": "https://github.com/thorwhalen/ocracy/commit/429144d01f769846627dad357a57de46a5cd86a0",
+    "commit_url": "https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ocracy",
-    "sha": "429144d01f769846627dad357a57de46a5cd86a0",
+    "sha": "944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47593183680",
-    "run_url": "https://github.com/thorwhalen/ocracy/actions/runs/47593183680",
+    "run_id": "47683825228",
+    "run_url": "https://github.com/thorwhalen/ocracy/actions/runs/47683825228",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,16 +55,16 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 65,
-    "objects_documented": 267
+    "modules_documented": 66,
+    "objects_documented": 275
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.24",
+    "latest": "0.1.25",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ocracy && cd ocracy\ngit checkout 429144d01f769846627dad357a57de46a5cd86a0\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ocracy && cd ocracy\ngit checkout 944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

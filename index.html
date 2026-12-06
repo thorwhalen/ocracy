@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=ebdbb45b"></script>
+    <script src="_static/documentation_options.js?v=4fa33042"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.24" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -553,6 +553,15 @@ the list above as what you get today. If your code needs a level, assert it:</p>
 </pre></div>
 </div>
 </section>
+<section id="sideways-text-rotations">
+<h3>Sideways text: <code class="docutils literal notranslate"><span class="pre">rotations=</span></code><a class="headerlink" href="#sideways-text-rotations" title="Link to this heading">#</a></h3>
+<p>Engines that only read upright text miss book spines, side labels and rotated scans. Ask for more rotations (counter-clockwise, multiples of 90) and get one result, with every box in the <em>original</em> image’s pixels and duplicates across rotations merged by box overlap (<code class="docutils literal notranslate"><span class="pre">merge_iou=</span></code>, default 0.5):</p>
+<!-- wads-docs: skip - needs your own spines.png -->
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">ocracy</span><span class="o">.</span><span class="n">ocr</span><span class="p">(</span><span class="s2">"spines.png"</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"rapidocr"</span><span class="p">,</span> <span class="n">rotations</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">270</span><span class="p">))</span>
+<span class="n">r</span><span class="o">.</span><span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="s2">"rotation"</span><span class="p">]</span>  <span class="c1"># the angle that block was read at</span>
+</pre></div>
+</div>
+</section>
 <section id="getting-a-backend-running">
 <h3>Getting a backend running<a class="headerlink" href="#getting-a-backend-running" title="Link to this heading">#</a></h3>
 <p>Some backends need more than <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> (Tesseract’s <em>system</em> binary, Paddle’s
@@ -795,7 +804,7 @@ voxy, scribed) use it instead of copying it:</p>
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 01:28 UTC from <a href="https://github.com/thorwhalen/ocracy/commit/429144d01f769846627dad357a57de46a5cd86a0">429144d</a> (main) · ocracy 0.1.24 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 18:14 UTC from <a href="https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc">944a3c8</a> (main) · ocracy 0.1.25 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -837,6 +846,7 @@ voxy, scribed) use it instead of copying it:</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backends-that-ship-today">Backends that ship today</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#granularity-which-backends-fill-words-which-fill-lines">Granularity: which backends fill <code class="docutils literal notranslate"><span class="pre">.words</span></code>, which fill <code class="docutils literal notranslate"><span class="pre">.lines</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sideways-text-rotations">Sideways text: <code class="docutils literal notranslate"><span class="pre">rotations=</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-a-backend-running">Getting a backend running</a></li>
 </ul>
 </li>

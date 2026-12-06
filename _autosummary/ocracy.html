@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ebdbb45b"></script>
+    <script src="../_static/documentation_options.js?v=4fa33042"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.24" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -351,6 +351,7 @@
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="ocracy.make_backend.html">ocracy.make_backend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocracy.registry.html">ocracy.registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ocracy.rotation.html">ocracy.rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocracy.services.html">ocracy.services</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocracy.status.html">ocracy.status</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocracy.tools.html">ocracy.tools</a></li>
@@ -465,11 +466,11 @@ other one in minutes:</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.ocr" title="ocracy.ocr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ocr</span></code></a>(image, *[, backend])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.ocr" title="ocracy.ocr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ocr</span></code></a>(image, *[, backend, rotations])</p></td>
 <td><p>Read text from an image with any backend, returning a normalized result.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ocracy.read_text" title="ocracy.read_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_text</span></code></a>(image, *[, backend])</p></td>
-<td><p>Like <a class="reference internal" href="#ocracy.ocr" title="ocracy.ocr"><code class="xref py py-func docutils literal notranslate"><span class="pre">ocr()</span></code></a> but returns just the recognized text string.</p></td>
+<td><p>Like <a class="reference internal" href="#ocracy.ocr" title="ocracy.ocr"><code class="xref py py-func docutils literal notranslate"><span class="pre">ocr()</span></code></a> (same options, incl.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ocracy.find" title="ocracy.find"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find</span></code></a>(**criteria)</p></td>
 <td><p>Filter the ledger; shorthand for <code class="xref py py-meth docutils literal notranslate"><span class="pre">ocracy.catalog.Catalog.filter()</span></code>.</p></td>
@@ -1182,7 +1183,7 @@ percent-scale engines).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocracy.ocr">
-<span class="sig-prename descclassname"><span class="pre">ocracy.</span></span><span class="sig-name descname"><span class="pre">ocr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ocracy.html#ocr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ocracy.ocr" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">ocracy.</span></span><span class="sig-name descname"><span class="pre">ocr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ocracy.html#ocr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ocracy.ocr" title="Link to this definition">#</a></dt>
 <dd><p>Read text from an image with any backend, returning a normalized result.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1190,6 +1191,11 @@ percent-scale engines).</p>
 <li><p><strong>image</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>, PILImage, NDArray]</span>) – A path, <code class="docutils literal notranslate"><span class="pre">http(s)</span></code> URL, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, PIL image, or numpy array.</p></li>
 <li><p><strong>backend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Backend id (see <a class="reference internal" href="#ocracy.list_backends" title="ocracy.list_backends"><code class="xref py py-func docutils literal notranslate"><span class="pre">list_backends()</span></code></a>). Defaults to the first
 <em>installed</em> implemented backend (see <a class="reference internal" href="#ocracy.get_default_backend" title="ocracy.get_default_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_default_backend()</span></code></a>).</p></li>
+<li><p><strong>rotations</strong> – Optional CCW angles (multiples of 90, e.g. <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">90,</span> <span class="pre">270)</span></code>)
+to read at; works for any backend. Boxes come back in the original
+image’s pixels and duplicates across rotations are merged by box
+overlap (see <a class="reference internal" href="ocracy.rotation.html#ocracy.rotation.read_rotated" title="ocracy.rotation.read_rotated"><code class="xref py py-func docutils literal notranslate"><span class="pre">ocracy.rotation.read_rotated()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">merge_iou=</span></code>
+sets the overlap threshold). <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">(0,)</span></code> reads once.</p></li>
 <li><p><strong>**kwargs</strong> – Normalized, backend-translated options (e.g. <code class="docutils literal notranslate"><span class="pre">languages</span></code>).
 Unknown options for the chosen backend are warned about and dropped.</p></li>
 </ul>
@@ -1206,7 +1212,7 @@ Unknown options for the chosen backend are warned about and dropped.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="ocracy.read_text">
 <span class="sig-prename descclassname"><span class="pre">ocracy.</span></span><span class="sig-name descname"><span class="pre">read_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ocracy.html#read_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ocracy.read_text" title="Link to this definition">#</a></dt>
-<dd><p>Like <a class="reference internal" href="#ocracy.ocr" title="ocracy.ocr"><code class="xref py py-func docutils literal notranslate"><span class="pre">ocr()</span></code></a> but returns just the recognized text string.</p>
+<dd><p>Like <a class="reference internal" href="#ocracy.ocr" title="ocracy.ocr"><code class="xref py py-func docutils literal notranslate"><span class="pre">ocr()</span></code></a> (same options, incl. <code class="docutils literal notranslate"><span class="pre">rotations=</span></code>) but returns just the text.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -1330,19 +1336,22 @@ decide.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="ocracy.registry.html#module-ocracy.registry" title="ocracy.registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">registry</span></code></a></p></td>
 <td><p>Backend discovery, registration, and lazy loading.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ocracy.services.html#ocracy.services" title="ocracy.services"><code class="xref py py-obj docutils literal notranslate"><span class="pre">services</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ocracy.rotation.html#module-ocracy.rotation" title="ocracy.rotation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotation</span></code></a></p></td>
+<td><p>Multi-rotation reading: run any backend on rotated copies, return one result.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ocracy.services.html#ocracy.services" title="ocracy.services"><code class="xref py py-obj docutils literal notranslate"><span class="pre">services</span></code></a></p></td>
 <td><p>Lazy mapping of backend ids -&gt; <code class="xref py py-class docutils literal notranslate"><span class="pre">ServiceHandle</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ocracy.status.html#module-ocracy.status" title="ocracy.status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ocracy.status.html#module-ocracy.status" title="ocracy.status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status</span></code></a></p></td>
 <td><p>Backend readiness status — four nested levels, info dicts, and a Markdown table.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ocracy.tools.html#module-ocracy.tools" title="ocracy.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ocracy.tools.html#module-ocracy.tools" title="ocracy.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
 <td><p>Command-line tools for ocracy (dispatched via <code class="docutils literal notranslate"><span class="pre">cw</span></code> in <code class="docutils literal notranslate"><span class="pre">__main__</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ocracy.translation.html#module-ocracy.translation" title="ocracy.translation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">translation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ocracy.translation.html#module-ocracy.translation" title="ocracy.translation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">translation</span></code></a></p></td>
 <td><p>Parameter translation between ocracy's normalized kwargs and native engines.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ocracy.util.html#module-ocracy.util" title="ocracy.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ocracy.util.html#module-ocracy.util" title="ocracy.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
 <td><p>Image-input normalization and small shared helpers.</p></td>
 </tr>
 </tbody>

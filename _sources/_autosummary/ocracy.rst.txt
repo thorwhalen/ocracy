@@ -57,6 +57,7 @@
    kit
    make_backend
    registry
+   rotation
    services
    status
    tools

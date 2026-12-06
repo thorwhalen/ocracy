@@ -1,0 +1,24 @@
+ocracy.rotation
+===============
+
+.. automodule:: ocracy.rotation
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SUPPORTED_ROTATIONS
+      DEFAULT_MERGE_IOU
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      iou
+      map_bbox_to_original
+      map_point_to_original
+      merge_duplicates
+      normalize_rotations
+      read_rotated
+   

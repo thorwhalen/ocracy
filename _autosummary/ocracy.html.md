@@ -46,9 +46,9 @@ ocracy.services.tesseract.adapter              # raw engine adapter
 
 ### Functions
 
-| [`ocr`](#ocracy.ocr)(image, \*[, backend])                        | Read text from an image with any backend, returning a normalized result.                                  |
+| [`ocr`](#ocracy.ocr)(image, \*[, backend, rotations])             | Read text from an image with any backend, returning a normalized result.                                  |
 |---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| [`read_text`](#ocracy.read_text)(image, \*[, backend])                  | Like [`ocr()`](#ocracy.ocr) but returns just the recognized text string.  |
+| [`read_text`](#ocracy.read_text)(image, \*[, backend])                  | Like [`ocr()`](#ocracy.ocr) (same options, incl.                          |
 | [`find`](#ocracy.find)(\*\*criteria)                               | Filter the ledger; shorthand for `ocracy.catalog.Catalog.filter()`.                                       |
 | [`benchmark`](#ocracy.benchmark)(corpus[, backends, metric, read, ...]) | Run each backend over each image of `corpus` and score what it read.                                      |
 | [`list_backends`](#ocracy.list_backends)([capability])                      | Sorted ids of implemented backends, optionally filtered by capability.                                    |
@@ -540,7 +540,7 @@ percent-scale engines).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### ocracy.ocr(image, , backend=None, \*\*kwargs)
+### ocracy.ocr(image, , backend=None, rotations=None, \*\*kwargs)
 
 Read text from an image with any backend, returning a normalized result.
 
@@ -548,6 +548,11 @@ Read text from an image with any backend, returning a normalized result.
   * **image** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), PILImage, NDArray]) – A path, `http(s)` URL, `bytes`, PIL image, or numpy array.
   * **backend** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Backend id (see [`list_backends()`](#ocracy.list_backends)). Defaults to the first
     *installed* implemented backend (see [`get_default_backend()`](#ocracy.get_default_backend)).
+  * **rotations** – Optional CCW angles (multiples of 90, e.g. `(0, 90, 270)`)
+    to read at; works for any backend. Boxes come back in the original
+    image’s pixels and duplicates across rotations are merged by box
+    overlap (see [`ocracy.rotation.read_rotated()`](ocracy.rotation.html.md#ocracy.rotation.read_rotated); `merge_iou=`
+    sets the overlap threshold). `None` or `(0,)` reads once.
   * **\*\*kwargs** – Normalized, backend-translated options (e.g. `languages`).
     Unknown options for the chosen backend are warned about and dropped.
 * **Return type:**
@@ -557,7 +562,7 @@ Read text from an image with any backend, returning a normalized result.
 
 ### ocracy.read_text(image, , backend=None, \*\*kwargs)
 
-Like [`ocr()`](#ocracy.ocr) but returns just the recognized text string.
+Like [`ocr()`](#ocracy.ocr) (same options, incl. `rotations=`) but returns just the text.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -641,6 +646,7 @@ decide.
 | [`kit`](ocracy.kit.html.md#module-ocracy.kit)                   | The facade kit: the three helpers every fleet facade used to copy by hand.                                                   |
 | [`make_backend`](ocracy.make_backend.html.md#module-ocracy.make_backend) | Abstraction tools for *building* OCR facades.                                                                                |
 | [`registry`](ocracy.registry.html.md#module-ocracy.registry)         | Backend discovery, registration, and lazy loading.                                                                           |
+| [`rotation`](ocracy.rotation.html.md#module-ocracy.rotation)         | Multi-rotation reading: run any backend on rotated copies, return one result.                                                |
 | [`services`](ocracy.services.html.md#ocracy.services)                | Lazy mapping of backend ids -> `ServiceHandle`.                                                                              |
 | [`status`](ocracy.status.html.md#module-ocracy.status)             | Backend readiness status — four nested levels, info dicts, and a Markdown table.                                             |
 | [`tools`](ocracy.tools.html.md#module-ocracy.tools)               | Command-line tools for ocracy (dispatched via `cw` in `__main__`).                                                           |

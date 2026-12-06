@@ -1,4 +1,4 @@
-> built 2026-12-06 01:28 UTC from 429144d (main) · ocracy 0.1.24. Details: build_info.json
+> built 2026-12-06 18:14 UTC from 944a3c8 (main) · ocracy 0.1.25. Details: build_info.json
 
 # index.html.md
 
@@ -105,6 +105,16 @@ the list above as what you get today. If your code needs a level, assert it:
 result = ocracy.ocr(img, backend=chosen)
 if not result.words:
     raise ValueError(f"{chosen} does not report word-level boxes")
+```
+
+### Sideways text: `rotations=`
+
+Engines that only read upright text miss book spines, side labels and rotated scans. Ask for more rotations (counter-clockwise, multiples of 90) and get one result, with every box in the *original* image’s pixels and duplicates across rotations merged by box overlap (`merge_iou=`, default 0.5):
+
+<!-- wads-docs: skip - needs your own spines.png -->
+```python
+r = ocracy.ocr("spines.png", backend="rapidocr", rotations=(0, 90, 270))
+r.blocks[0].meta["rotation"]  # the angle that block was read at
 ```
 
 ### Getting a backend running
@@ -1655,9 +1665,9 @@ ocracy.services.tesseract.adapter              # raw engine adapter
 
 ### Functions
 
-| [`ocr`](_autosummary/ocracy.html.md#ocracy.ocr)(image, \*[, backend])                        | Read text from an image with any backend, returning a normalized result.                                  |
+| [`ocr`](_autosummary/ocracy.html.md#ocracy.ocr)(image, \*[, backend, rotations])             | Read text from an image with any backend, returning a normalized result.                                  |
 |---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| [`read_text`](_autosummary/ocracy.html.md#ocracy.read_text)(image, \*[, backend])                  | Like [`ocr()`](_autosummary/ocracy.html.md#ocracy.ocr) but returns just the recognized text string.  |
+| [`read_text`](_autosummary/ocracy.html.md#ocracy.read_text)(image, \*[, backend])                  | Like [`ocr()`](_autosummary/ocracy.html.md#ocracy.ocr) (same options, incl.                          |
 | [`find`](_autosummary/ocracy.html.md#ocracy.find)(\*\*criteria)                               | Filter the ledger; shorthand for `ocracy.catalog.Catalog.filter()`.                                       |
 | [`benchmark`](_autosummary/ocracy.html.md#ocracy.benchmark)(corpus[, backends, metric, read, ...]) | Run each backend over each image of `corpus` and score what it read.                                      |
 | [`list_backends`](_autosummary/ocracy.html.md#ocracy.list_backends)([capability])                      | Sorted ids of implemented backends, optionally filtered by capability.                                    |
@@ -2149,7 +2159,7 @@ percent-scale engines).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### ocracy.ocr(image, , backend=None, \*\*kwargs)
+### ocracy.ocr(image, , backend=None, rotations=None, \*\*kwargs)
 
 Read text from an image with any backend, returning a normalized result.
 
@@ -2157,6 +2167,11 @@ Read text from an image with any backend, returning a normalized result.
   * **image** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), PILImage, NDArray]) – A path, `http(s)` URL, `bytes`, PIL image, or numpy array.
   * **backend** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Backend id (see [`list_backends()`](_autosummary/ocracy.html.md#ocracy.list_backends)). Defaults to the first
     *installed* implemented backend (see [`get_default_backend()`](_autosummary/ocracy.html.md#ocracy.get_default_backend)).
+  * **rotations** – Optional CCW angles (multiples of 90, e.g. `(0, 90, 270)`)
+    to read at; works for any backend. Boxes come back in the original
+    image’s pixels and duplicates across rotations are merged by box
+    overlap (see [`ocracy.rotation.read_rotated()`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.read_rotated); `merge_iou=`
+    sets the overlap threshold). `None` or `(0,)` reads once.
   * **\*\*kwargs** – Normalized, backend-translated options (e.g. `languages`).
     Unknown options for the chosen backend are warned about and dropped.
 * **Return type:**
@@ -2166,7 +2181,7 @@ Read text from an image with any backend, returning a normalized result.
 
 ### ocracy.read_text(image, , backend=None, \*\*kwargs)
 
-Like [`ocr()`](_autosummary/ocracy.html.md#ocracy.ocr) but returns just the recognized text string.
+Like [`ocr()`](_autosummary/ocracy.html.md#ocracy.ocr) (same options, incl. `rotations=`) but returns just the text.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -2250,6 +2265,7 @@ decide.
 | [`kit`](_autosummary/ocracy.kit.html.md#module-ocracy.kit)                   | The facade kit: the three helpers every fleet facade used to copy by hand.                                                   |
 | [`make_backend`](_autosummary/ocracy.make_backend.html.md#module-ocracy.make_backend) | Abstraction tools for *building* OCR facades.                                                                                |
 | [`registry`](_autosummary/ocracy.registry.html.md#module-ocracy.registry)         | Backend discovery, registration, and lazy loading.                                                                           |
+| [`rotation`](_autosummary/ocracy.rotation.html.md#module-ocracy.rotation)         | Multi-rotation reading: run any backend on rotated copies, return one result.                                                |
 | [`services`](_autosummary/ocracy.services.html.md#ocracy.services)                | Lazy mapping of backend ids -> `ServiceHandle`.                                                                              |
 | [`status`](_autosummary/ocracy.status.html.md#module-ocracy.status)             | Backend readiness status — four nested levels, info dicts, and a Markdown table.                                             |
 | [`tools`](_autosummary/ocracy.tools.html.md#module-ocracy.tools)               | Command-line tools for ocracy (dispatched via `cw` in `__main__`).                                                           |
@@ -3949,6 +3965,124 @@ Register a backend at runtime (for third-party plugins).
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 
+# _autosummary/ocracy.rotation.html.md
+
+# ocracy.rotation
+
+Multi-rotation reading: run any backend on rotated copies, return one result.
+
+Engines such as Apple Vision read text in its upright orientation, so book
+spines, labels on the side of a box and rotated scans are mostly missed.
+[`read_rotated()`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.read_rotated) runs a backend on each requested rotation of the image,
+maps every box back into the *original* image’s pixel frame, and merges
+duplicates (the same word read at two rotations) by box overlap. It wraps a
+plain `read(image, **kwargs) -> OcrResult` callable, so it works for every
+backend; [`ocracy.ocr()`](_autosummary/ocracy.html.md#ocracy.ocr) uses it when called with `rotations=`.
+
+Rotation angles are counter-clockwise degrees, as in PIL’s
+`Image.rotate(angle, expand=True)`; only multiples of 90 are supported
+(for those, the mapping is exact).
+
+### Module Attributes
+
+| [`SUPPORTED_ROTATIONS`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.SUPPORTED_ROTATIONS)   | Rotations (CCW degrees) with an exact box mapping.                          |
+|------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`DEFAULT_MERGE_IOU`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.DEFAULT_MERGE_IOU)     | Default box-overlap (IoU) at or above which two blocks count as duplicates. |
+
+### Functions
+
+| [`iou`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.iou)(a, b)                                          | Intersection-over-union of two boxes (0 when disjoint or empty).                |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`map_bbox_to_original`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.map_bbox_to_original)(bbox, angle, \*, width, ...)  | Map a box of the rotated image back to the original image's pixels.             |
+| [`map_point_to_original`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.map_point_to_original)(x, y, angle, \*, width, ...) | Map a pixel point of the image rotated by `angle` back to the original.         |
+| [`merge_duplicates`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.merge_duplicates)(blocks, \*[, merge_iou])          | Drop blocks that overlap an already-kept block of the same level.               |
+| [`normalize_rotations`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.normalize_rotations)(rotations)                     | Validate `rotations` (an angle or a sequence) as unique ints mod 360, in order. |
+| [`read_rotated`](_autosummary/ocracy.rotation.html.md#ocracy.rotation.read_rotated)(read, image, \*, rotations[, ...])    | Read `image` at each rotation with `read` and return one merged result.         |
+
+### ocracy.rotation.DEFAULT_MERGE_IOU *: [float](https://docs.python.org/3/builtins/functions.html#float)* *= 0.5*
+
+Default box-overlap (IoU) at or above which two blocks count as duplicates.
+
+### ocracy.rotation.SUPPORTED_ROTATIONS *: [Tuple](https://docs.python.org/3/library/typing.html#typing.Tuple)[[int](https://docs.python.org/3/builtins/functions.html#int), ...]* *= (0, 90, 180, 270)*
+
+Rotations (CCW degrees) with an exact box mapping.
+
+### ocracy.rotation.iou(a, b)
+
+Intersection-over-union of two boxes (0 when disjoint or empty).
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
+### ocracy.rotation.map_bbox_to_original(bbox, angle, , width, height)
+
+Map a box of the rotated image back to the original image’s pixels.
+
+* **Return type:**
+  [`BBox`](_autosummary/ocracy.base.html.md#ocracy.base.BBox)
+
+### ocracy.rotation.map_point_to_original(x, y, angle, , width, height)
+
+Map a pixel point of the image rotated by `angle` back to the original.
+
+`width` and `height` are the *original* image’s size. `angle` is the
+CCW rotation applied with `expand=True` (0, 90, 180 or 270).
+
+* **Return type:**
+  [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### ocracy.rotation.merge_duplicates(blocks, , merge_iou=0.5)
+
+Drop blocks that overlap an already-kept block of the same level.
+
+Of two overlapping blocks the more confident one wins (a missing
+confidence loses to a present one; ties keep the earlier block). Blocks
+without a box are always kept. Matching is greedy (against the first kept block
+that overlaps enough) and by IoU, so a line split differently at two rotations
+is not recognised as one detection. `merge_iou` must be in `(0, 1]`.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+### ocracy.rotation.normalize_rotations(rotations)
+
+Validate `rotations` (an angle or a sequence) as unique ints mod 360, in order.
+
+```pycon
+>>> normalize_rotations((0, 360, 90))
+(0, 90)
+>>> normalize_rotations(270)
+(270,)
+```
+
+* **Return type:**
+  [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
+
+### ocracy.rotation.read_rotated(read, image, , rotations, merge_iou=0.5, \*\*kwargs)
+
+Read `image` at each rotation with `read` and return one merged result.
+
+* **Parameters:**
+  * **read** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`OcrResult`](_autosummary/ocracy.base.html.md#ocracy.base.OcrResult)]) – `read(image, **kwargs) -> OcrResult` (e.g. a service handle’s
+    `read`).
+  * **image** – Any `ImageInput`.
+  * **rotations** ([`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – CCW angles, multiples of 90, e.g. `(0, 90, 270)`.
+  * **merge_iou** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Boxes of the same level overlapping at least this much
+    (IoU) are one detection across rotations; `None` keeps all.
+  * **\*\*kwargs** – Passed to `read` unchanged.
+* **Return type:**
+  [`OcrResult`](_autosummary/ocracy.base.html.md#ocracy.base.OcrResult)
+* **Returns:**
+  An `OcrResult` whose block boxes are in the original image’s
+  pixels (after applying the image’s EXIF orientation). Each block’s
+  `meta["rotation"]` is the angle it was read at. `text` is the
+  surviving blocks’ text joined by newlines (plus the text of any run
+  whose backend reports no blocks); a run’s own text layout and meta are
+  under `meta["runs"][angle]`, and `raw` maps each angle to its raw
+  output. Rotations that reduce to `(0,)` return the backend’s result
+  as it came.
+
+
 # _autosummary/ocracy.services.html.md
 
 # ocracy.services
@@ -4359,7 +4493,7 @@ Convert any supported input into a PIL `Image` (lazy import).
 
 # About this build
 
-This documentation was built on **2026-12-06 01:28 UTC** from commit <a href="https://github.com/thorwhalen/ocracy/commit/429144d01f769846627dad357a57de46a5cd86a0"><code>429144d</code></a> on branch <code>main</code>, for **ocracy 0.1.24** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 18:14 UTC** from commit <a href="https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc"><code>944a3c8</code></a> on branch <code>main</code>, for **ocracy 0.1.25** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4368,7 +4502,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ocracy/commit/429144d01f769846627dad357a57de46a5cd86a0"><code>429144d01f769846627dad357a57de46a5cd86a0</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc"><code>944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -4379,9 +4513,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ocracy</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/ocracy/actions/runs/47593183680">47593183680</a>    |
+| Run          | <a href="https://github.com/thorwhalen/ocracy/actions/runs/47683825228">47683825228</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>429144d01f769846627dad357a57de46a5cd86a0</code> (in the history of the built commit) |
+| Event commit | <code>944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -4406,13 +4540,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ocracy/0.1.24/">0.1.24</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ocracy/0.1.25/">0.1.25</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ocracy && cd ocracy
-git checkout 429144d01f769846627dad357a57de46a5cd86a0
+git checkout 944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

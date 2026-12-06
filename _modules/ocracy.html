@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ebdbb45b"></script>
+    <script src="../_static/documentation_options.js?v=4fa33042"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.24" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -964,13 +964,20 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="ocr">
 <a class="viewcode-back" href="../_autosummary/ocracy.html#ocracy.ocr">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">ocr</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="s2">"ImageInput"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OcrResult"</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ocr</span><span class="p">(</span>
+    <span class="n">image</span><span class="p">:</span> <span class="s2">"ImageInput"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rotations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OcrResult"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Read text from an image with any backend, returning a normalized result.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        image: A path, ``http(s)`` URL, ``bytes``, PIL image, or numpy array.</span>
 <span class="sd">        backend: Backend id (see :func:`list_backends`). Defaults to the first</span>
 <span class="sd">            *installed* implemented backend (see :func:`get_default_backend`).</span>
+<span class="sd">        rotations: Optional CCW angles (multiples of 90, e.g. ``(0, 90, 270)``)</span>
+<span class="sd">            to read at; works for any backend. Boxes come back in the original</span>
+<span class="sd">            image's pixels and duplicates across rotations are merged by box</span>
+<span class="sd">            overlap (see :func:`ocracy.rotation.read_rotated`; ``merge_iou=``</span>
+<span class="sd">            sets the overlap threshold). ``None`` or ``(0,)`` reads once.</span>
 <span class="sd">        **kwargs: Normalized, backend-translated options (e.g. ``languages``).</span>
 <span class="sd">            Unknown options for the chosen backend are warned about and dropped.</span>
 
@@ -980,14 +987,19 @@ window.runMermaid = runMermaid;</script>
     <span class="kn">from</span><span class="w"> </span><span class="nn">ocracy</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_default_backend</span><span class="p">,</span> <span class="n">services</span>
 
     <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="ow">or</span> <span class="n">get_default_backend</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">services</span><span class="p">[</span><span class="n">backend</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+    <span class="n">read</span> <span class="o">=</span> <span class="n">services</span><span class="p">[</span><span class="n">backend</span><span class="p">]</span><span class="o">.</span><span class="n">read</span>
+    <span class="k">if</span> <span class="n">rotations</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">read</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">ocracy.rotation</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_rotated</span>
+
+    <span class="k">return</span> <span class="n">read_rotated</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">rotations</span><span class="o">=</span><span class="n">rotations</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="read_text">
 <a class="viewcode-back" href="../_autosummary/ocracy.html#ocracy.read_text">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_text</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="s2">"ImageInput"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Like :func:`ocr` but returns just the recognized text string."""</span>
+<span class="w">    </span><span class="sd">"""Like :func:`ocr` (same options, incl. ``rotations=``) but returns just the text."""</span>
     <span class="k">return</span> <span class="n">ocr</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">text</span></div>
 
 
