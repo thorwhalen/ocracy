@@ -412,6 +412,8 @@ def _file_scheme(path: str):
 
 def _keychain_scheme(rest: str):
     service, _, account = rest.partition("/")
+    if not service:  # `keychain:` or `keychain:/acct`: nothing to look up, said as the caller's error
+        return None, "a Keychain reference with no service name"
     where = f"the macOS Keychain item {service!r}"
     if account:
         where += f" (account {account!r})"
@@ -466,6 +468,8 @@ def resolve_reference(
     >>> fake = {**REFERENCE_SCHEMES, "keychain": lambda rest: ("from-kc:" + rest, "fake")}
     >>> resolve_reference("keychain:svc/me", schemes=fake)
     'from-kc:svc/me'
+    >>> resolve_reference("keychain:/me", required=False) is None
+    True
     """
     if not ref:
         value, where = None, "(no reference given)"

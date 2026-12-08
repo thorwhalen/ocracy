@@ -225,6 +225,24 @@ def test_keychain_reference_runs_the_real_scheme_with_a_faked_runner(monkeypatch
         resolve_reference("keychain:svc/you")
 
 
+def test_a_keychain_reference_with_no_service_is_the_callers_error_and_never_asks(monkeypatch):
+    import subprocess
+    import sys
+
+    run = _fake_security({})
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(subprocess, "run", run)
+
+    class Mine(Exception):
+        pass
+
+    for ref in ("keychain:", "keychain:/acct"):
+        with pytest.raises(Mine, match="no service name"):
+            resolve_reference(ref, error=Mine)
+        assert resolve_reference(ref, required=False) is None
+    assert not run.calls
+
+
 def test_keychain_is_never_asked_off_macos(monkeypatch):
     import subprocess
     import sys
