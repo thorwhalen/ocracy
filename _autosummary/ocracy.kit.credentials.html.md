@@ -358,6 +358,8 @@ ocracy.kit.credentials.MissingCredentialError: ntfy topic: nothing found in the 
 >>> fake = {**REFERENCE_SCHEMES, "keychain": lambda rest: ("from-kc:" + rest, "fake")}
 >>> resolve_reference("keychain:svc/me", schemes=fake)
 'from-kc:svc/me'
+>>> resolve_reference("keychain:/me", required=False) is None
+True
 ```
 
 * **Return type:**

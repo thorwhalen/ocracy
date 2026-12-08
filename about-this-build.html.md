@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-06 18:14 UTC** from commit <a href="https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc"><code>944a3c8</code></a> on branch <code>main</code>, for **ocracy 0.1.25** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:35 UTC** from commit <a href="https://github.com/thorwhalen/ocracy/commit/c36126070de1d7c3db46a61a937e3a16827e4083"><code>c361260</code></a> on branch <code>main</code>, for **ocracy 0.1.26** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc"><code>944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ocracy/commit/c36126070de1d7c3db46a61a937e3a16827e4083"><code>c36126070de1d7c3db46a61a937e3a16827e4083</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ocracy</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/ocracy/actions/runs/47683825228">47683825228</a>    |
+| Run          | <a href="https://github.com/thorwhalen/ocracy/actions/runs/48082990548">48082990548</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc</code> (in the history of the built commit) |
+| Event commit | <code>c36126070de1d7c3db46a61a937e3a16827e4083</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ocracy/0.1.25/">0.1.25</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ocracy/0.1.26/">0.1.26</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ocracy && cd ocracy
-git checkout 944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc
+git checkout c36126070de1d7c3db46a61a937e3a16827e4083
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T18:14:04Z",
+  "built_at": "2026-12-08T14:35:45Z",
   "package": {
     "name": "ocracy",
-    "version": "0.1.25",
+    "version": "0.1.26",
     "display_name": "ocracy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc",
-    "short_commit": "944a3c8",
+    "commit": "c36126070de1d7c3db46a61a937e3a16827e4083",
+    "short_commit": "c361260",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ocracy",
-    "commit_url": "https://github.com/thorwhalen/ocracy/commit/944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc",
+    "commit_url": "https://github.com/thorwhalen/ocracy/commit/c36126070de1d7c3db46a61a937e3a16827e4083",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ocracy",
-    "sha": "944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc",
+    "sha": "c36126070de1d7c3db46a61a937e3a16827e4083",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47683825228",
-    "run_url": "https://github.com/thorwhalen/ocracy/actions/runs/47683825228",
+    "run_id": "48082990548",
+    "run_url": "https://github.com/thorwhalen/ocracy/actions/runs/48082990548",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.25",
+    "latest": "0.1.26",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ocracy && cd ocracy\ngit checkout 944a3c8b5da4dc75fd9f59e2f4ecd10b3e9382cc\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ocracy && cd ocracy\ngit checkout c36126070de1d7c3db46a61a937e3a16827e4083\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
